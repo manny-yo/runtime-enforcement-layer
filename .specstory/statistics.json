@@ -1,0 +1,13 @@
+{
+  "sessions": {
+    "e7ee09a1-c505-40ac-b75b-811a5b536312": {
+      "user_message_count": 3,
+      "agent_message_count": 128,
+      "start_timestamp": "2026-06-25T02:24:04+01:00",
+      "end_timestamp": "2026-06-25T02:24:04+01:00",
+      "markdown_size_bytes": 242633,
+      "provider": "cursoride",
+      "last_updated": "2026-06-25T01:48:43Z"
+    }
+  }
+}

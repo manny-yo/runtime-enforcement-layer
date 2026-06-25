@@ -1,0 +1,26 @@
+# Binaries
+bin/
+*.exe
+
+# Certs (dev only)
+infra/certs/*.key
+infra/certs/*.csr
+infra/certs/*.srl
+
+# Go
+vendor/
+
+# IDE
+.idea/
+.vscode/
+
+# Python
+sdks/python/**/__pycache__/
+sdks/python/**/*.egg-info/
+sdks/python/.venv/
+
+# Node
+sdks/node/node_modules/
+
+# OS
+.DS_Store

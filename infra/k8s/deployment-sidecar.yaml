@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-with-remit-sidecar
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: agent-runtime
+  template:
+    metadata:
+      labels:
+        app: agent-runtime
+    spec:
+      containers:
+        - name: agent
+          image: your-agent-runtime:latest
+          env:
+            - name: TOOL_PROXY_URL
+              value: http://127.0.0.1:8080
+        - name: remit-gateway
+          image: remit-gateway:latest
+          env:
+            - name: MODE
+              value: sidecar
+            - name: LISTEN_ADDR
+              value: ":8080"
+            - name: UPSTREAM_URL
+              value: http://tool-backend:9000
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: remit-gateway-secrets
+                  key: database-url
+            - name: CONTROL_PLANE_URL
+              value: http://scopelock-control-plane:3001
+            - name: ORGANISATION_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['remit.io/organisation-id']
+            - name: SESSION_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.annotations['remit.io/session-id']
+          ports:
+            - containerPort: 8080
+              name: sidecar

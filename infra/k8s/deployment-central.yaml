@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: remit-gateway
+  labels:
+    app: remit-gateway
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: remit-gateway
+  template:
+    metadata:
+      labels:
+        app: remit-gateway
+    spec:
+      containers:
+        - name: remit-gateway
+          image: remit-gateway:latest
+          ports:
+            - containerPort: 8443
+              name: https
+          env:
+            - name: MODE
+              value: central
+            - name: LISTEN_ADDR
+              value: ":8443"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: remit-gateway-secrets
+                  key: database-url
+            - name: CONTROL_PLANE_URL
+              value: http://scopelock-control-plane:3001
+            - name: REQUIRE_MTLS
+              value: "true"
+            - name: TLS_CERT_FILE
+              value: /etc/tls/tls.crt
+            - name: TLS_KEY_FILE
+              value: /etc/tls/tls.key
+            - name: TLS_CLIENT_CA_FILE
+              value: /etc/tls/ca.crt
+          volumeMounts:
+            - name: tls
+              mountPath: /etc/tls
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8443
+              scheme: HTTPS
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8443
+              scheme: HTTPS
+            initialDelaySeconds: 3
+            periodSeconds: 5
+      volumes:
+        - name: tls
+          secret:
+            secretName: remit-gateway-tls
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: remit-gateway
+spec:
+  selector:
+    app: remit-gateway
+  ports:
+    - port: 8443
+      targetPort: 8443
+      name: https

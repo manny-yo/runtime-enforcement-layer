@@ -1,0 +1,10 @@
+{
+  "name": "@remit/gateway-sdk",
+  "version": "0.1.0",
+  "description": "REMIT Capability Enforcement Gateway Node SDK",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  }
+}
